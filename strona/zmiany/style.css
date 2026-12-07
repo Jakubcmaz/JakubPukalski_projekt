@@ -55,11 +55,28 @@ footer{text-align:center;color:var(--mut);font-size:.78rem;padding:24px 12px}
 #vlog .okmsg{margin:12px 0 0;color:#58c27d;font-size:.9rem}
 .wiki{display:inline-block;margin-top:2px;font-size:.72rem;color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--mut)}
 .wiki:hover{color:var(--txt)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;color:var(--mut)}
+.tabs button.on{color:var(--txt);border-bottom-color:var(--red)}
+.tabs button:hover{filter:none;color:var(--txt)}
+.pl{background:none;border:0;padding:0;color:var(--txt);font-weight:700;cursor:pointer;text-align:left}
+.pl:hover{color:var(--gold);text-decoration:underline;filter:none}
+dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:440px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+#profClose{float:right;padding:2px 10px}
+dialog h2{margin:0 0 4px}
+dialog .sum{justify-content:flex-start;margin:12px 0}
+.tl,.ed{list-style:none;padding:0;margin:12px 0}
+.tl li,.ed li{padding:6px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.bar{display:grid;grid-template-columns:150px 1fr 28px;align-items:center;gap:8px;font-size:.85rem;margin:5px 0}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.bar b{text-align:right}
 #countries{margin-top:16px}
 #countries summary{cursor:pointer;font-weight:600}
 #clist table{min-width:0;margin-top:12px}
 .controls button{white-space:nowrap}
-@media(max-width:600px){th,td{padding:8px}.sum{gap:14px}
+@media(max-width:600px){th,td{padding:8px}.sum{gap:14px}.bar{grid-template-columns:110px 1fr 24px}
 #rank{min-width:0}#rank thead{display:none}
 #rank,#rank tbody,#rank tr,#rank td{display:block}
 #rank tr{padding:10px 12px;border-bottom:1px solid var(--line)}

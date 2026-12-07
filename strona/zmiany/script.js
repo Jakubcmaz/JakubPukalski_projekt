@@ -101,7 +101,7 @@ function render() {
   if ($('#srt').value === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'pl'));
   view = list;
   $('#tbody').innerHTML = list.map(p => `<tr class="${p.pos <= 3 ? 'top' + p.pos : ''}">
-    <td class="pos" data-l="Poz.">${p.pos}</td><td data-l="Zawodnik"><strong>${esc(p.name)}</strong><br><a class="wiki" href="${esc(wikiUrl(p))}" target="_blank" rel="noopener noreferrer" aria-label="Wikipedia: ${esc(p.name)}"><i class="fa-brands fa-wikipedia-w"></i> Wikipedia</a></td><td data-l="Klub/Kraj">${esc(p.country)}</td><td class="gold" data-l="Złote">${gold(p)}<small>Ag ${cnt(p, 'srebrny')} · Br ${cnt(p, 'brązowy')}</small></td>
+    <td class="pos" data-l="Poz.">${p.pos}</td><td data-l="Zawodnik"><strong><button type="button" class="pl" data-p="${esc(p.id)}">${esc(p.name)}</button></strong><br><a class="wiki" href="${esc(wikiUrl(p))}" target="_blank" rel="noopener noreferrer" aria-label="Wikipedia: ${esc(p.name)}"><i class="fa-brands fa-wikipedia-w"></i> Wikipedia</a></td><td data-l="Klub/Kraj">${esc(p.country)}</td><td class="gold" data-l="Złote">${gold(p)}<small>Ag ${cnt(p, 'srebrny')} · Br ${cnt(p, 'brązowy')}</small></td>
     <td data-l="Historia">${[...p.wins].sort((a, b) => a.year - b.year).map(w => `<span class="chip m-${w.medal}">${w.year} · ${esc(w.category)}${w.medal !== 'złoty' ? ' · ' + w.medal : ''}</span>`).join('')}</td></tr>`).join('');
   if (!list.length) msg = db.length ? 'Nie znaleziono zawodników spełniających kryteria' : 'Brak dostępnych zawodników.';
   $('#msg').textContent = msg;
@@ -166,7 +166,7 @@ function summary() {
   const all = db.flatMap(p => p.wins), yrs = new Set(all.map(w => w.year));
   $('#sum').innerHTML = [[db.length, 'zawodników'], [all.filter(w => w.medal === 'złoty').length, 'złotych medali'], [yrs.size, 'edycji w bazie']]
     .map(([n, t]) => `<span><b>${n}</b>${t}</span>`).join('');
-  countries();
+  countries(); editions(); statsView();
 }
 function verify() {
   const out = [], gold1 = {}, thisYear = new Date().getFullYear();
@@ -229,6 +229,41 @@ function countries() {
     rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="gold">${v.g}</td><td>${v.n}</td></tr>`).join('') + '</tbody></table>';
 }
 
+/* ---------- zakładki, karta zawodnika, edycje, statystyki ---------- */
+function showTab(t) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  ['ranking', 'editions', 'stats'].forEach(n => { $('#tab-' + n).hidden = n !== t; });
+}
+function openProfile(id) {
+  const p = db.find(x => x.id === id); if (!p) return;
+  ranked();
+  const wins = [...p.wins].sort((a, b) => b.year - a.year);
+  $('#profBody').innerHTML = `<h2>${esc(p.name)}</h2><p class="club">${esc(p.country)} · pozycja ${p.pos} w rankingu</p>
+    <div class="sum"><span><b>${gold(p)}</b>złote</span><span><b>${cnt(p, 'srebrny')}</b>srebrne</span><span><b>${cnt(p, 'brązowy')}</b>brązowe</span></div>
+    <ul class="tl">${wins.map(w => `<li><b>${w.year}</b> ${esc(w.category)} <span class="chip m-${w.medal}">${w.medal}</span></li>`).join('')}</ul>
+    <a class="wiki" href="${esc(wikiUrl(p))}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-wikipedia-w"></i> Wikipedia</a>`;
+  const d = $('#prof'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+function editions() {
+  const by = {};
+  db.forEach(p => p.wins.forEach(w => { if (w.medal === 'złoty') (by[w.year] = by[w.year] || []).push({ c: w.category, p }); }));
+  $('#edlist').innerHTML = Object.keys(by).sort((a, b) => b - a).map(y => `<div class="card"><h3>${y}</h3><ul class="ed">${
+    by[y].sort((a, b) => a.c.localeCompare(b.c, 'pl', { numeric: true })).map(x =>
+      `<li><span class="chip m-złoty">${esc(x.c)}</span> <button type="button" class="pl" data-p="${esc(x.p.id)}">${esc(x.p.name)}</button> <small>${esc(x.p.country)}</small></li>`).join('')}</ul></div>`).join('')
+    || '<p class="club">Brak danych.</p>';
+}
+function statsView() {
+  const bars = rows => { const mx = Math.max(1, ...rows.map(r => r[1])); return rows.map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><i style="width:${Math.round(v / mx * 100)}%"></i><b>${v}</b></div>`).join(''); };
+  const cty = {}, yrs = {};
+  db.forEach(p => { cty[p.country] = (cty[p.country] || 0) + gold(p); p.wins.forEach(w => { if (w.medal === 'złoty') yrs[w.year] = (yrs[w.year] || 0) + 1; }); });
+  const top = ranked().slice(0, 8).map(p => [p.name, gold(p)]);
+  const byCty = Object.entries(cty).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pl'));
+  const byYr = Object.entries(yrs).sort((a, b) => a[0] - b[0]);
+  $('#stbox').innerHTML = `<div class="card"><h3>Najwięcej złotych medali</h3>${bars(top)}</div>
+    <div class="card"><h3>Złote medale według kraju</h3>${bars(byCty)}</div>
+    <div class="card"><h3>Złote medale w kolejnych edycjach</h3>${bars(byYr)}</div>`;
+}
+
 /* ---------- start ---------- */
 function init() {
   try { load(); } catch (e) { $('#msg').textContent = 'Błąd: nie udało się wczytać rankingu.'; return; }
@@ -237,6 +272,10 @@ function init() {
   ['#cat', '#srt'].forEach(s => $(s).addEventListener('change', render));
   $('#resetFilters').addEventListener('click', () => { $('#q').value = ''; $('#yr').value = ''; $('#cat').value = ''; $('#srt').value = 'pos'; render(); });
   $('#csvBtn').addEventListener('click', exportCsv);
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  document.addEventListener('click', e => { const b = e.target.closest('.pl'); if (b) openProfile(b.dataset.p); });
+  $('#profClose').addEventListener('click', () => $('#prof').close());
+  $('#prof').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   $('#adminBtn').addEventListener('click', () => {
     if (!isAdmin) { if (prompt('Hasło administratora:') !== ADMIN_PASS) return; isAdmin = true; $('#adminBtn').innerHTML = '<i class="fa-solid fa-lock-open"></i> Zamknij panel'; $('#admin').hidden = false; renderAdmin(); showLog(); }
     else { isAdmin = false; $('#admin').hidden = true; $('#adminBtn').innerHTML = '<i class="fa-solid fa-lock"></i> Panel administratora'; }

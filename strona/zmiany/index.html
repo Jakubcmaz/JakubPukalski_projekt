@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header>
@@ -18,6 +18,12 @@
 </header>
 
 <main>
+  <nav class="tabs" aria-label="Widoki">
+    <button type="button" data-tab="ranking" class="on">Ranking</button>
+    <button type="button" data-tab="editions">Edycje</button>
+    <button type="button" data-tab="stats">Statystyki</button>
+  </nav>
+  <div id="tab-ranking">
   <section class="controls" aria-label="Wyszukiwanie i filtry">
     <input id="q" type="search" aria-label="Szukaj zawodników" placeholder="Szukaj: imię, nazwisko, klub, kraj, rok…">
     <input id="yr" type="text" inputmode="numeric" maxlength="4" aria-label="Rok zwycięstwa" placeholder="Rok (np. 2019)">
@@ -39,6 +45,9 @@
   </div>
 
   <details class="card" id="countries"><summary>Ranking krajów (złote medale)</summary><div id="clist"></div></details>
+  </div>
+  <section id="tab-editions" hidden><div id="edlist"></div></section>
+  <section id="tab-stats" hidden><div id="stbox"></div></section>
 
   <section id="admin" hidden>
     <h2><i class="fa-solid fa-screwdriver-wrench"></i> Panel administratora</h2>
@@ -75,7 +84,8 @@
     </div>
   </section>
 </main>
+<dialog id="prof" aria-label="Karta zawodnika"><button id="profClose" class="ghost" type="button" aria-label="Zamknij">✕</button><div id="profBody"></div></dialog>
 <footer>ADCC Champions Ranking • dane przykładowe — zweryfikuj je przed publikacją</footer>
-<script src="script.js?v=6"></script>
+<script src="script.js?v=7"></script>
 </body>
 </html>
